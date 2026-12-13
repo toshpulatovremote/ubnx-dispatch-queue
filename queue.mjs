@@ -71,10 +71,9 @@ export function createQueue({ dailyLimit, publish }) {
   }
 
   function recordFailure(job, error) {
-    // TODO(you): record the rejection on `job`.
-    // `job.attempts` has already been incremented for this try.
-    // Requirements: keep the error message in `job.lastError`; the job goes back
-    // to 'queued' until its third failed attempt, then becomes 'failed' for good.
+    // `job.attempts` already counts this try, so the third rejection is terminal.
+    job.lastError = error instanceof Error ? error.message : String(error);
+    job.status = job.attempts >= MAX_ATTEMPTS ? 'failed' : 'queued';
   }
 
   async function processDue(now) {

@@ -61,8 +61,8 @@ Every test lives in `test/queue.test.mjs`. I committed the tests before the fix 
 
 ## Tools
 
-<!-- TODO(you): describe your own use. Draft: -->
-I used Claude Code (an AI assistant) to read the starter, draft the tests and propose the fix. I checked its output by:
+<!-- TODO(you): rewrite this in your own words. -->
+I used Claude Code (an AI assistant) to read the starter, write the tests and write the fix. I checked its output by:
 - committing the tests first and confirming each one fails against the original `queue.mjs`;
 - reading every change line by line;
-- writing `recordFailure` myself.
+- running the full suite after the fix.
