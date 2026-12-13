@@ -61,8 +61,11 @@ Every test lives in `test/queue.test.mjs`. I committed the tests before the fix 
 
 ## Tools
 
-<!-- TODO(you): rewrite this in your own words. -->
-I used Claude Code (an AI assistant) to read the starter, write the tests and write the fix. I checked its output by:
-- committing the tests first and confirming each one fails against the original `queue.mjs`;
-- reading every change line by line;
-- running the full suite after the fix.
+I used Claude Code (Anthropic's AI coding assistant) for most of the hands-on work. It read the starter and the requirements, wrote the tests in `test/queue.test.mjs`, wrote the fix in `queue.mjs` and drafted this file. I set the direction and decided what to ship. No other tools or dependencies were used beyond Node 26's built-in test runner.
+
+How the output was checked:
+- **Tests before the fix.** The tests are committed separately from the fix, on top of the untouched starter. Running them against the original code gives 16 of 19 failing. Each failure maps to a bug above, so the tests catch real problems instead of just matching the new code.
+- **No hidden assumptions.** One test first passed against the buggy code only because of the `<` vs `<=` bug. I moved its job earlier so it tests cancellation alone.
+- **Concurrency checked with controlled timing.** The overlap tests hold the publisher on a promise we resolve by hand, so both calls really are running at the same time when we assert. They don't depend on timers.
+- **Full suite after the fix:** 20 of 20 pass on Node 26.
+- **Commit history to review:** starter → failing tests → fix → `recordFailure`, so any step can be checked out and rerun.
