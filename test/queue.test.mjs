@@ -239,6 +239,29 @@ test('a call retries a failure once the earlier call has finished', async () => 
   assert.equal(queue.list()[0].status, 'sent');
 });
 
+test('an overlapping call does not retry a failure while the failing call is still running', async () => {
+  const slow = deferred();
+  const attempts = [];
+  const queue = createQueue({
+    dailyLimit: 5,
+    publish: async j => {
+      attempts.push(j.requestId);
+      if (j.requestId === 'flaky') throw new Error('blip');
+      await slow.promise; // keeps the first call running after 'flaky' failed
+    },
+  });
+  queue.enqueue(job({ requestId: 'flaky', scheduledAt: T0 - MIN }));
+  queue.enqueue(job({ requestId: 'slow' }));
+  const p1 = queue.processDue(T0); // fails 'flaky', then waits on 'slow'
+  await new Promise(r => setImmediate(r));
+  await queue.processDue(T0); // overlaps p1: must leave 'flaky' alone
+  assert.deepEqual(attempts, ['flaky', 'slow']);
+  slow.resolve();
+  await p1;
+  await queue.processDue(T0); // p1 finished: retry is now allowed
+  assert.deepEqual(attempts, ['flaky', 'slow', 'flaky']);
+});
+
 // ── Snapshots ────────────────────────────────────────────────
 
 test('list() and enqueue() return detached snapshots', () => {
